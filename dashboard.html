@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudBox - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">C</div>
+            <span>CloudBox</span>
+        </div>
+
+        <div class="side-label">MENU UTAMA</div>
+
+        <a href="{{ url_for('dashboard') }}" class="side-link active">
+            <span>▦</span> Dashboard
+        </a>
+
+        <a href="#files" class="side-link">
+            <span>▤</span> File Saya
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="storage-mini">
+                <div class="storage-title">Cloud Storage</div>
+                <div class="storage-subtitle">Penyimpanan pribadi kamu</div>
+                <div class="storage-line">
+                    <div></div>
+                </div>
+                <small>{{ files|length }} file tersimpan</small>
+            </div>
+
+            <a href="{{ url_for('logout') }}" class="side-link logout-link">
+                <span>↪</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace /</span>
+                <strong>Dashboard</strong>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">{{ session['username'][0]|upper }}</div>
+                <div>
+                    <strong>{{ session['username'] }}</strong>
+                    <small>Personal Account</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <section class="welcome-section">
+                <div>
+                    <span class="eyebrow">PERSONAL CLOUD STORAGE</span>
+                    <h1>Selamat datang, {{ session['username'] }}!</h1>
+                    <p>Kelola, simpan, dan akses semua file kamu dalam satu tempat.</p>
+                </div>
+            </section>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">▤</div>
+                    <div>
+                        <span>Total File</span>
+                        <h2>{{ files|length }}</h2>
+                        <small>File tersimpan</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">☁</div>
+                    <div>
+                        <span>Total Penyimpanan</span>
+                        <h2>
+                            {% set total_size = namespace(value=0) %}
+                            {% for file in files %}
+                                {% set total_size.value = total_size.value + file[4] %}
+                            {% endfor %}
+                            {% if total_size.value >= 1048576 %}
+                                {{ "%.2f"|format(total_size.value / 1048576) }} MB
+                            {% else %}
+                                {{ "%.2f"|format(total_size.value / 1024) }} KB
+                            {% endif %}
+                        </h2>
+                        <small>Ukuran seluruh file</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✓</div>
+                    <div>
+                        <span>Status Storage</span>
+                        <h2>Active</h2>
+                        <small>CloudBox siap digunakan</small>
+                    </div>
+                </div>
+            </section>
+
+            <section class="upload-panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Upload File</h2>
+                        <p>Tambahkan dokumen atau file ke penyimpanan cloud kamu.</p>
+                    </div>
+                </div>
+
+                <form action="{{ url_for('upload') }}" method="POST"
+                      enctype="multipart/form-data" class="upload-area">
+
+                    <div class="upload-symbol">↑</div>
+                    <h3>Pilih file untuk diupload</h3>
+                    <p>File akan disimpan secara aman di CloudBox Object Storage.</p>
+
+                    <label class="file-picker">
+                        Pilih File
+                        <input type="file" name="file" required>
+                    </label>
+
+                    <button type="submit" class="primary-button">
+                        Upload Sekarang
+                    </button>
+                </form>
+            </section>
+
+            <section class="files-panel" id="files">
+                <div class="section-heading">
+                    <div>
+                        <h2>File Saya</h2>
+                        <p>Daftar file yang tersimpan di cloud storage.</p>
+                    </div>
+                    <span class="file-count">{{ files|length }} File</span>
+                </div>
+
+                {% if files %}
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>NAMA FILE</th>
+                                <th>UKURAN</th>
+                                <th>TANGGAL UPLOAD</th>
+                                <th>AKSI</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for file in files %}
+                            <tr>
+                                <td>
+                                    <div class="file-name">
+                                        <div class="file-icon">▤</div>
+                                        <strong>{{ file[2] }}</strong>
+                                    </div>
+                                </td>
+                                <td>{{ "%.2f"|format(file[4] / 1024) }} KB</td>
+                                <td>{{ file[5] }}</td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a class="download-button"
+                                           href="{{ url_for('download', file_id=file[0]) }}">
+                                            Download
+                                        </a>
+
+                                        <form action="{{ url_for('delete', file_id=file[0]) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Yakin ingin menghapus file ini?')">
+                                            <button class="delete-button" type="submit">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">☁</div>
+                    <h3>Belum ada file</h3>
+                    <p>File yang kamu upload akan muncul di sini.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <footer class="page-footer">
+                © 2026 CloudBox. Personal Cloud Storage Platform.
+            </footer>
+
+        </div>
+    </main>
+
+</body>
+</html>

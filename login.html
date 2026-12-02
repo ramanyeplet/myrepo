@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CloudBox</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>CloudBox</h1>
+            <p class="subtitle">Your Personal Cloud Storage</p>
+
+            <h2>Welcome Back!</h2>
+            <p>Silakan login ke akun kamu.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            {% endwith %}
+
+            <form method="POST">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="Masukkan username" required>
+
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Masukkan password" required>
+
+                <button type="submit">Login</button>
+            </form>
+
+            <p class="footer-text">
+                Belum punya akun?
+                <a href="{{ url_for('register') }}">Daftar sekarang</a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>
